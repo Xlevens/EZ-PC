@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* ================= CONTAINER WIDTH ================= */
+    .container {
+        max-width: 1400px;
+    }
+
+    /* ================= HERO ================= */
+    .ezpc-hero {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .ezpc-hero-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 3rem;
+    }
+
+    .ezpc-hero-content {
+        width: 45%;
+    }
+
+    .ezpc-hero-content h1 {
+        font-size: clamp(2rem, 3vw + 1rem, 3.5rem);
+        font-weight: 800;
+    }
+
+    .ezpc-hero-content h1 span {
+        color: #ffd400;
+        text-shadow: 0 0 15px rgba(255, 212, 0, 0.6);
+    }
+
+    .ezpc-typewriter {
+        margin: 15px 0;
+        font-size: clamp(1.2rem, 2vw + 0.5rem, 2rem);
+        font-weight: 700;
+    }
+
+    .ezpc-typewriter span {
+        color: #ffd400;
+        position: relative;
+        line-height: 1.2;
+    }
+
+    .ezpc-typewriter span::before {
+        content: "High-Performance PCs";
+        animation: ezpc-words 3s infinite;
+    }
+
+    .ezpc-typewriter span::after {
+        content: "";
+        position: absolute;
+        right: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 1.2em;
+        border-left: 3px solid #ffd400;
+        animation: ezpc-cursor 0.7s infinite;
+    }
+
+    @keyframes ezpc-cursor {
+        to {
+            border-left: 3px solid transparent;
+        }
+    }
+
+    @keyframes ezpc-words {
+
+        0%,
+        33% {
+            content: "High-Performance PCs";
+        }
+
+        34%,
+        66% {
+            content: "Gaming & Workstations";
+        }
+
+        67%,
+        100% {
+            content: "Private Rental Rooms";
+        }
+    }
+
+    .ezpc-hero-content p {
+        margin: 20px 0;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: #e0e0e0;
+    }
+
+    .ezpc-hero-image {
+        width: 70%;
+    }
+
+    .ezpc-hero-image img {
+        width: 100%;
+        filter: drop-shadow(0 0 40px rgba(255, 212, 0, 0.25));
+    }
+
+    /* ================= SECTION TITLES ================= */
+    .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .section-title span {
+        color: #ffd400;
+    }
+
+    /* ================= FEATURES ================= */
+    .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 2rem;
+        margin: 4rem 0;
+    }
+
+    .feature-card {
+        background: rgba(20, 20, 20, 0.9);
+        padding: 2.5rem;
+        border-radius: 18px;
+        text-align: center;
+        border: 1px solid rgba(255, 212, 0, 0.15);
+        transition: 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 0 30px rgba(255, 212, 0, 0.2);
+    }
+
+    .feature-card h3 {
+        margin: 15px 0;
+        color: #ffd400;
+    }
+
+    /* ================= HOW IT WORKS ================= */
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin: 4rem 0;
+    }
+
+    .step-card {
+        background: rgba(26, 26, 26, 0.95);
+        padding: 2rem;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .step-number {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #ffd400;
+    }
+
+    /* ================= CTA ================= */
+    .cta-section {
+        text-align: center;
+        padding: 4rem 2rem;
+        margin-top: 4rem;
+        background: linear-gradient(135deg,
+                rgba(255, 212, 0, 0.15),
+                rgba(0, 0, 0, 0.8));
+        border-radius: 22px;
+    }
+
+    .cta-section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+        margin-bottom: 2rem;
+        color: #ddd;
+    }
+
+    /* ================= MOBILE ================= */
+    @media (max-width: 900px) {
+        .ezpc-hero-container {
+            flex-direction: column-reverse;
+            text-align: center;
+        }
+
+        .ezpc-hero-content,
+        .ezpc-hero-image {
+            width: 100%;
+        }
+    }
+</style>
+
+<!-- ================= HERO ================= -->
+<section class="ezpc-hero">
+    <div class="container">
+        <div class="ezpc-hero-container">
+
+            <div class="ezpc-hero-content">
+                <h1>Welcome to <span>EZ-PC</span></h1>
+
+                <div class="ezpc-typewriter">
+                    We provide <span></span>
+                </div>
+
+                <p>
+                    EZ-PC is a premium PC and room rental platform built for gamers,
+                    developers, creators, and teams who demand performance without compromise.
+                </p>
+
+                <a href="{% url 'pc_list' %}" class="btn btn-primary">
+                    Explore PCs
+                </a>
+            </div>
+
+            <div class="ezpc-hero-image">
+                <img src="{% static 'picture/bg.png' %}" alt="EZ-PC Setup">
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Why <span>EZ-PC</span>?</h2>
+
+        <div class="features">
+            <div class="feature-card">
+                <h3>⚡ Extreme Performance</h3>
+                <p>High-end CPUs, GPUs, and blazing-fast SSDs.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>🎮 Gamer Ready</h3>
+                <p>Perfect setups for esports, streaming, and AAA gaming.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>🏢 Private Rooms</h3>
+                <p>Dedicated rooms for teams, meetings, and LAN sessions.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>💰 Flexible Rentals</h3>
+                <p>Hourly, daily, weekly, or monthly plans.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section>
+    <div class="container">
+        <h2 class="section-title">How It <span>Works</span></h2>
+
+        <div class="steps">
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <p>Select a PC or room that matches your needs.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <p>Choose your rental duration.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <p>Book instantly and start using power.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section>
+    <div class="container">
+        <div class="cta-section">
+            <h2>Power Starts Here</h2>
+            <p>Join EZ-PC and experience next-level computing today.</p>
+            <a href="{% url 'pc_list' %}" class="btn btn-primary">
+                Get Started
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

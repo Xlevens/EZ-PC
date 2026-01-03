@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - EZ-PC{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 5rem auto;
+        background: rgba(20, 20, 20, 0.95);
+        padding: 3rem;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 212, 0, 0.2);
+        box-shadow: 0 0 30px rgba(255, 212, 0, 0.15);
+    }
+
+    .auth-container h2 {
+        text-align: center;
+        color: #ffd400;
+        margin-bottom: 2rem;
+        font-size: 2.2rem;
+        font-weight: 800;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #ddd;
+        font-weight: 500;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 0.9rem;
+        background: #111;
+        border: 2px solid #333;
+        border-radius: 12px;
+        font-size: 1rem;
+        color: #fff;
+        transition: 0.3s;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #ffd400;
+        box-shadow: 0 0 10px rgba(255, 212, 0, 0.4);
+    }
+
+    .error-text {
+        color: #ff4d4d;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        background: #ffd400;
+        color: #000;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(255, 212, 0, 0.6);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        color: #aaa;
+    }
+
+    .auth-footer a {
+        color: #ffd400;
+        font-weight: 600;
+        text-decoration: none;
+    }
+</style>
+
+<div class="container">
+    <div class="auth-container">
+        <h2>Login to EZ-PC</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                <div class="error-text">{{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <div class="error-text">{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="submit-btn">Login</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don’t have an account? <a href="{% url 'register' %}">Register</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

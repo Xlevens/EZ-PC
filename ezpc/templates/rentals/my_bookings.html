@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings - EZ-PC{% endblock %}
+
+{% block content %}
+<style>
+    .page-header {
+        text-align: center;
+        color: white;
+        margin: 2rem 0;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    .bookings-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .booking-title {
+        font-size: 1.5rem;
+        color: #667eea;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-pending {
+        background: #ffc107;
+        color: #000;
+    }
+
+    .status-confirmed {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-completed {
+        background: #6c757d;
+        color: white;
+    }
+
+    .status-cancelled {
+        background: #dc3545;
+        color: white;
+    }
+
+    .booking-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+
+    .detail-item {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+
+    .detail-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+    }
+
+    .detail-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .booking-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid #f0f0f0;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .total-price {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        text-align: center;
+        margin: 3rem 0;
+    }
+
+    .empty-state h2 {
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: #666;
+        margin-bottom: 2rem;
+    }
+
+    .cancel-btn {
+        background: #dc3545;
+        color: white;
+        padding: 0.6rem 1.5rem;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-size: 0.95rem;
+    }
+
+    .cancel-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+    }
+
+    .notes-section {
+        background: #fff3cd;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+        border-left: 4px solid #ffc107;
+    }
+
+    .notes-label {
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .notes-content {
+        color: #856404;
+    }
+
+    .btn {
+        padding: 0.6rem 1.5rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h1>My Bookings</h1>
+        <p>Manage your PC and room reservations</p>
+    </div>
+
+    <div class="bookings-container">
+        {% if bookings %}
+        {% for booking in bookings %}
+        <div class="booking-card">
+            <div class="booking-header">
+                <div class="booking-title">
+                    {% if booking.item_type == 'PC' %}
+                    🖥️ {{ booking.pc.name }}
+                    {% else %}
+                    🏢 {{ booking.room.room_name }}
+                    {% endif %}
+                </div>
+                <span class="status-badge status-{{ booking.status|lower }}">
+                    {{ booking.get_status_display }}
+                </span>
+            </div>
+
+            <div class="booking-details">
+                <div class="detail-item">
+                    <div class="detail-label">Start Date</div>
+                    <div class="detail-value">{{ booking.start_date|date:"M d, Y" }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">End Date</div>
+                    <div class="detail-value">{{ booking.end_date|date:"M d, Y" }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Duration</div>
+                    <div class="detail-value">{{ booking.calculate_days }} day{{ booking.calculate_days|pluralize }}
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Booked On</div>
+                    <div class="detail-value">{{ booking.created_at|date:"M d, Y" }}</div>
+                </div>
+            </div>
+
+            {% if booking.notes %}
+            <div class="notes-section">
+                <span class="notes-label">📝 Additional Notes:</span>
+                <div class="notes-content">{{ booking.notes }}</div>
+            </div>
+            {% endif %}
+
+            <div class="booking-footer">
+                <div class="total-price">Total: ${{ booking.total_price }}</div>
+                {% if booking.status == 'PENDING' %}
+                <form method="post" action="{% url 'cancel_booking' booking.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn"
+                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+                        Cancel Booking
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <h2>📅 No Bookings Yet</h2>
+            <p>You haven't made any bookings. Start by browsing our available PCs and rooms!</p>
+            <div style="margin-top: 2rem;">
+                <a href="{% url 'pc_list' %}" class="btn btn-primary" style="margin: 0 0.5rem;">Browse PCs</a>
+                <a href="{% url 'room_list' %}" class="btn btn-primary" style="margin: 0 0.5rem;">Browse Rooms</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

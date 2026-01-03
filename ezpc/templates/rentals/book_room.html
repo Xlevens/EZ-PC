@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ room.room_name }} - EZ-PC{% endblock %}
+
+{% block content %}
+<style>
+    .booking-container {
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+
+    .item-details {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .item-details h2 {
+        color: #667eea;
+        margin-bottom: 1rem;
+        font-size: 2rem;
+    }
+
+    .room-info-box {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1rem 0;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        margin: 0.8rem 0;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-item strong {
+        color: #333;
+    }
+
+    .room-description {
+        margin-top: 1rem;
+        color: #666;
+        line-height: 1.8;
+    }
+
+    .price-display {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #667eea;
+        margin: 1rem 0;
+    }
+
+    .booking-form {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-form h3 {
+        margin-bottom: 1.5rem;
+        color: #667eea;
+        font-size: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.8rem;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+
+    .price-calculator {
+        background: #e7f3ff;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin: 1.5rem 0;
+        display: none;
+    }
+
+    .calc-row {
+        display: flex;
+        justify-content: space-between;
+        margin: 0.5rem 0;
+        font-size: 1.1rem;
+    }
+
+    .calc-total {
+        border-top: 2px solid #667eea;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #667eea;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container">
+    <div class="booking-container">
+        <a href="{% url 'room_list' %}" class="back-link">← Back to Room List</a>
+
+        <div class="item-details">
+            <h2>{{ room.room_name }}</h2>
+            <div class="room-info-box">
+                <div class="info-item">
+                    <strong>Number of PCs:</strong>
+                    <span>{{ room.number_of_pcs }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Capacity:</strong>
+                    <span>Up to {{ room.number_of_pcs }} people</span>
+                </div>
+                {% if room.description %}
+                <div class="room-description">
+                    {{ room.description }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="price-display">${{ room.daily_price }} per day</div>
+        </div>
+
+        <div class="booking-form">
+            <h3>Booking Details</h3>
+            <form method="post" id="bookingForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date" required>
+                </div>
+
+                <div class="price-calculator" id="priceCalc">
+                    <div class="calc-row">
+                        <span>Daily Rate:</span>
+                        <span>${{ room.daily_price }}</span>
+                    </div>
+                    <div class="calc-row">
+                        <span>Number of Days:</span>
+                        <span id="numDays">0</span>
+                    </div>
+                    <div class="calc-row calc-total">
+                        <span>Total Price:</span>
+                        <span id="totalPrice">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Additional Notes (Optional)</label>
+                    <textarea id="notes" name="notes" rows="3"
+                        placeholder="Any special requirements or questions..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('start_date').min = today;
+    document.getElementById('end_date').min = today;
+
+    const dailyPrice = parseFloat('{{ room.daily_price }}');
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const priceCalc = document.getElementById('priceCalc');
+
+    function calculatePrice() {
+        const start = new Date(startDateInput.value);
+        const end = new Date(endDateInput.value);
+
+        if (start && end && end >= start) {
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+            const total = dailyPrice * days;
+
+            document.getElementById('numDays').textContent = days;
+            document.getElementById('totalPrice').textContent = '$' + total.toFixed(2);
+            priceCalc.style.display = 'block';
+        } else {
+            priceCalc.style.display = 'none';
+        }
+    }
+
+    startDateInput.addEventListener('change', calculatePrice);
+    endDateInput.addEventListener('change', calculatePrice);
+</script>
+{% endblock %}
